@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadual Waktu Sekolah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" xintegrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #1e40af; /* Deeper blue */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .day-button {
+            transition: all 0.3s ease;
+        }
+        .day-button.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .timetable-card {
+            background: white;
+            border-left: 5px solid #3b82f6;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .timetable-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .break-card {
+            border-left-color: #f59e0b; /* Amber */
+            background-color: #fffbeb;
+        }
+        .assembly-card {
+             border-left-color: #8b5cf6; /* Violet */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="flex justify-center items-center gap-4">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Jadual Waktu Sekolah</h1>
+                <img src="https://skpuncakalam2.com/booking2/images/logoskpa2.png" alt="Logo Sekolah" class="h-12 sm:h-16">
+            </div>
+            <div class="mt-2 text-gray-600 inline-block text-left">
+                <p><span class="font-semibold">Sekolah:</span> SK Puncak Alam 2, Bdr Puncak Alam, Selangor</p>
+                <p><span class="font-semibold">Kelas:</span> 2 Permata</p>
+                <p><span class="font-semibold">Sesi:</span> 2025</p>
+                <p><span class="font-semibold">Nama Pelajar:</span> Puteri Nur Ayeisha bt Mohd Junaidy</p>
+            </div>
+        </header>
+
+        <!-- Main Navigation Tabs -->
+        <div class="flex justify-center bg-white/70 backdrop-blur-sm rounded-xl shadow-md p-2 mb-8 sticky top-4 z-10">
+            <button onclick="changePage('daily')" id="btn-daily" class="tab-button active flex-1 sm:flex-initial sm:w-48 text-center py-3 px-4 rounded-lg font-semibold text-gray-700">Jadual Harian</button>
+            <button onclick="changePage('weekly')" id="btn-weekly" class="tab-button flex-1 sm:flex-initial sm:w-48 text-center py-3 px-4 rounded-lg font-semibold text-gray-700">Jadual Mingguan</button>
+            <button onclick="changePage('academic')" id="btn-academic" class="tab-button flex-1 sm:flex-initial sm:w-48 text-center py-3 px-4 rounded-lg font-semibold text-gray-700">Kalender Akademik</button>
+        </div>
+
+        <main>
+            <!-- Page 1: Daily Timetable -->
+            <div id="page-daily" class="page active">
+                <div class="flex flex-wrap justify-center gap-2 mb-6 bg-blue-50 p-3 rounded-lg">
+                    <button onclick="renderDaily('Isnin')" id="day-Isnin" class="day-button active flex-1 px-4 py-2 text-sm sm:text-base font-medium rounded-md">Isnin</button>
+                    <button onclick="renderDaily('Selasa')" id="day-Selasa" class="day-button flex-1 px-4 py-2 text-sm sm:text-base font-medium rounded-md">Selasa</button>
+                    <button onclick="renderDaily('Rabu')" id="day-Rabu" class="day-button flex-1 px-4 py-2 text-sm sm:text-base font-medium rounded-md">Rabu</button>
+                    <button onclick="renderDaily('Khamis')" id="day-Khamis" class="day-button flex-1 px-4 py-2 text-sm sm:text-base font-medium rounded-md">Khamis</button>
+                    <button onclick="renderDaily('Jumaat')" id="day-Jumaat" class="day-button flex-1 px-4 py-2 text-sm sm:text-base font-medium rounded-md">Jumaat</button>
+                </div>
+                <div id="daily-content">
+                    <!-- Daily schedule will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Page 2: Weekly Timetable -->
+            <div id="page-weekly" class="page">
+                <!-- The full timetable will be rendered here by renderWeekly() -->
+            </div>
+
+            <!-- Page 3: Academic Calendar -->
+            <div id="page-academic" class="page">
+                <div id="academic-content">
+                    <!-- Academic calendar will be rendered here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const timetableData = {
+          "Isnin": [
+            { subject: "TASMIK", teacher: "UMMU HANI / KHASLAILI / TALHAH", time: "1:00 PM - 2:00 PM" },
+            { subject: "MT", teacher: "SITI KHATIJAH", time: "2:00 PM - 2:30 PM" },
+            { subject: "BM", teacher: "HASIAH", time: "2:30 PM - 3:30 PM" },
+            { subject: "BREAK", teacher: "-", time: "3:30 PM - 4:00 PM" },
+            { subject: "BI", teacher: "NORSHARINA", time: "4:00 PM - 4:20 PM" },
+            { subject: "BA", teacher: "RAZLAN", time: "4:20 PM - 4:50 PM" },
+            { subject: "SCS", teacher: "BADARIAH", time: "4:50 PM - 5:50 PM" },
+            { subject: "PERHIMPUNAN", teacher: "NORSHARINA RAZLAN", time: "5:50 PM - 6:20 PM" }
+          ],
+          "Selasa": [
+            { subject: "BM", teacher: "HASIAH", time: "1:00 PM - 2:00 PM" },
+            { subject: "PMZ", teacher: "ASYIKIN", time: "2:00 PM - 2:30 PM" },
+            { subject: "BI", teacher: "NORSHARINA", time: "2:30 PM - 3:30 PM" },
+            { subject: "BREAK", teacher: "-", time: "3:30 PM - 4:00 PM" },
+            { subject: "PSV", teacher: "IYUZNITA", time: "4:00 PM - 4:50 PM" },
+            { subject: "PJPK (PK)", teacher: "RAZLAN", time: "4:50 PM - 5:20 PM" },
+            { subject: "PJPK (PJ)", teacher: "RAZLAN", time: "5:20 PM - 5:50 PM" }
+          ],
+          "Rabu": [
+            { subject: "PI (AQ)", teacher: "UMMU HANI / KHASLAILI", time: "1:00 PM - 2:30 PM" },
+            { subject: "BA", teacher: "RAZLAN", time: "2:30 PM - 3:30 PM" },
+            { subject: "BREAK", teacher: "-", time: "3:30 PM - 4:00 PM" },
+            { subject: "BI", teacher: "NORSHARINA", time: "4:00 PM - 4:50 PM" },
+            { subject: "BM", teacher: "HASIAH", time: "4:50 PM - 5:50 PM" }
+          ],
+          "Khamis": [
+            { subject: "BI", teacher: "NORSHARINA", time: "1:00 PM - 2:00 PM" },
+            { subject: "SCS", teacher: "BADARIAH", time: "2:00 PM - 2:30 PM" },
+            { subject: "MT", teacher: "SITI KHADIJAH", time: "2:30 PM - 3:30 PM" },
+            { subject: "BREAK", teacher: "-", time: "3:30 PM - 4:00 PM" },
+            { subject: "BM", teacher: "HASIAH", time: "4:00 PM - 4:50 PM" },
+            { subject: "PI (JAWI)", teacher: "UMMU HANI", time: "4:50 PM - 5:20 PM" },
+            { subject: "PJPK (PJ)", teacher: "RAZLAN", time: "5:20 PM - 5:50 PM" }
+          ],
+          "Jumaat": [
+            { subject: "BM", teacher: "HASIAH", time: "2:30 PM - 3:00 PM" },
+            { subject: "BI", teacher: "NORSHARINA", time: "3:00 PM - 3:30 PM" },
+            { subject: "BREAK", teacher: "-", time: "3:30 PM - 4:00 PM" },
+            { subject: "MT", teacher: "SITI KHADIJAH", time: "4:00 PM - 4:50 PM" },
+            { subject: "PI (ULUM)", teacher: "UMMU HANI", time: "4:50 PM - 5:50 PM" }
+          ]
+        };
+        
+        const subjectColors = {
+            'TASMIK':      'bg-blue-100 hover:bg-blue-200', 
+            'MT':          'bg-green-100 hover:bg-green-200',
+            'BM':          'bg-yellow-100 hover:bg-yellow-200', 
+            'BI':          'bg-indigo-100 hover:bg-indigo-200',
+            'BA':          'bg-purple-100 hover:bg-purple-200', 
+            'SCS':         'bg-red-100 hover:bg-red-200',
+            'PERHIMPUNAN': 'bg-violet-100 hover:bg-violet-200', 
+            'PMZ':         'bg-pink-100 hover:bg-pink-200',
+            'PSV':         'bg-orange-100 hover:bg-orange-200', 
+            'PJPK (PK)':   'bg-teal-100 hover:bg-teal-200',
+            'PJPK (PJ)':   'bg-teal-100 hover:bg-teal-200', 
+            'PI (AQ)':     'bg-sky-100 hover:bg-sky-200',
+            'PI (JAWI)':   'bg-sky-100 hover:bg-sky-200', 
+            'PI (ULUM)':   'bg-sky-100 hover:bg-sky-200',
+            'BREAK':       'bg-amber-100 hover:bg-amber-200 font-medium text-amber-800',
+        };
+        const defaultColor = 'bg-white hover:bg-gray-50';
+
+        let currentPage = 'daily';
+        let currentDay = 'Isnin';
+
+        function changePage(page) {
+            currentPage = page;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            
+            document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${page}`).classList.add('active');
+
+            if (page === 'weekly') renderWeekly();
+            if (page === 'academic') renderAcademic();
+        }
+
+        function renderDaily(day) {
+            currentDay = day;
+            document.querySelectorAll('.day-button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`day-${day}`).classList.add('active');
+            
+            const content = document.getElementById('daily-content');
+            content.innerHTML = '';
+            const daySchedule = timetableData[day];
+            
+            let tableHTML = `
+                <div class="overflow-x-auto bg-white rounded-lg shadow-md">
+                    <table class="min-w-full text-sm text-left text-gray-700">
+                        <thead class="bg-gray-100 text-xs text-gray-800 uppercase tracking-wider">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 w-1/4">Masa</th>
+                                <th scope="col" class="px-6 py-3 w-1/4">Subjek</th>
+                                <th scope="col" class="px-6 py-3 w-1/2">Guru</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            daySchedule.forEach(slot => {
+                const rowClass = subjectColors[slot.subject] || defaultColor;
+
+                tableHTML += `
+                    <tr class="border-b ${rowClass}">
+                        <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${slot.time}</td>
+                        <td class="px-6 py-4 font-bold">${slot.subject}</td>
+                        <td class="px-6 py-4">${slot.teacher !== '-' ? slot.teacher : ''}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            content.innerHTML = tableHTML;
+        }
+        
+        function renderWeekly() {
+            const content = document.getElementById('page-weekly');
+            content.innerHTML = ''; // Clear previous content
+
+            const timeToMinutes = (timeStr) => {
+                const [time, modifier] = timeStr.split(' ');
+                let [hours, minutes] = time.split(':').map(Number);
+                if (modifier === 'PM' && hours < 12) {
+                    hours += 12;
+                }
+                if (modifier === 'AM' && hours === 12) { // Handle 12 AM
+                    hours = 0;
+                }
+                return hours * 60 + minutes;
+            };
+
+            const days = ["Isnin", "Selasa", "Rabu", "Khamis", "Jumaat"];
+            // This grid is based on the user's latest image, including irregular intervals
+            const timeIntervals = [
+                { start: "1:00 PM", end: "1:30 PM" },
+                { start: "1:30 PM", end: "2:00 PM" },
+                { start: "2:00 PM", end: "2:30 PM" },
+                { start: "2:30 PM", end: "3:00 PM" },
+                { start: "3:00 PM", end: "3:30 PM" },
+                { start: "3:30 PM", end: "4:00 PM" }, // REHAT
+                { start: "4:00 PM", end: "4:20 PM" },
+                { start: "4:20 PM", end: "4:50 PM" },
+                { start: "4:50 PM", end: "5:20 PM" },
+                { start: "5:20 PM", end: "5:50 PM" },
+                { start: "5:50 PM", end: "6:20 PM" },
+            ];
+
+            const getSubjectForInterval = (day, interval) => {
+                const intervalStartMins = timeToMinutes(interval.start);
+                const intervalEndMins = timeToMinutes(interval.end);
+                
+                const schedule = timetableData[day];
+                for (const slot of schedule) {
+                    const [startStr, endStr] = slot.time.split(' - ');
+                    const slotStartMins = timeToMinutes(startStr);
+                    const slotEndMins = timeToMinutes(endStr);
+                    // Check for overlap: (StartA < EndB) and (EndA > StartB)
+                    if (slotStartMins < intervalEndMins && slotEndMins > intervalStartMins) {
+                        return slot;
+                    }
+                }
+                return null;
+            };
+
+            let headerHTML = `<th class="p-2 border bg-gray-100 w-40">MASA / HARI</th>`;
+            days.forEach(day => {
+                headerHTML += `<th class="p-2 border bg-gray-100 w-32">${day}</th>`;
+            });
+
+            let bodyHTML = '';
+            timeIntervals.forEach(interval => {
+                bodyHTML += `<tr>`;
+                
+                // Time Cell, formatted to match the image
+                bodyHTML += `<td class="px-2 py-1 border text-center font-semibold text-gray-700 bg-gray-50 align-middle h-14">
+                                <div>${interval.start.replace(':', '.')}</div>
+                                <div>${interval.end.replace(':', '.')}</div>
+                             </td>`;
+
+                // Special handling for the REHAT row
+                if (interval.start === "3:30 PM") {
+                    const rehatLetters = ['R', 'E', 'H', 'A', 'T'];
+                    const colorClass = (subjectColors['BREAK'] || '').split(' ')[0];
+                    rehatLetters.forEach(letter => {
+                        bodyHTML += `<td class="p-1 border text-center align-middle font-bold ${colorClass} h-14">${letter}</td>`;
+                    });
+                } else {
+                    // Regular subject rows
+                    days.forEach(day => {
+                        const slot = getSubjectForInterval(day, interval);
+                        if (slot && slot.subject !== 'BREAK') {
+                            const colorClass = (subjectColors[slot.subject] || defaultColor).split(' ')[0];
+                            let content = `<div class="font-bold">${slot.subject}</div>`;
+                            if (slot.teacher && slot.teacher !== '-') {
+                                content += `<div class="text-[10px] leading-tight">${slot.teacher}</div>`;
+                            }
+                            bodyHTML += `<td class="p-1 border text-center align-middle ${colorClass} h-14">${content}</td>`;
+                        } else {
+                            bodyHTML += `<td class="p-1 border bg-white h-14"></td>`;
+                        }
+                    });
+                }
+                bodyHTML += `</tr>`;
+            });
+
+            const buttonHTML = `
+                <div class="flex justify-end mb-4">
+                    <button onclick="saveWeeklyAsPDF()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition-transform transform hover:scale-105 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M17 12v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5" />
+                            <path d="M7 10l5 5 5-5" />
+                            <path d="M12 15V3" />
+                        </svg>
+                        Simpan sebagai PDF
+                    </button>
+                </div>
+            `;
+            
+            const tableContainerHTML = `
+                <div class="overflow-x-auto bg-white rounded-lg shadow-md" id="weekly-table-container">
+                    <table class="min-w-full text-xs border-collapse">
+                        <thead class="bg-gray-50">
+                            <tr>${headerHTML}</tr>
+                        </thead>
+                        <tbody>${bodyHTML}</tbody>
+                    </table>
+                </div>
+            `;
+            
+            content.innerHTML = buttonHTML + tableContainerHTML;
+        }
+
+        function saveWeeklyAsPDF() {
+            // Get the header content
+            const headerInfo = document.querySelector('header').cloneNode(true);
+            // Remove the logo from the PDF header to save space
+            const logo = headerInfo.querySelector('img');
+            if(logo) logo.remove();
+            
+            // Get the table content
+            const tableContainer = document.getElementById('weekly-table-container').cloneNode(true);
+
+            // Create a temporary element for PDF generation
+            const printableElement = document.createElement('div');
+            printableElement.style.padding = '20px'; // Add some padding for better look
+            printableElement.appendChild(headerInfo);
+            printableElement.appendChild(tableContainer);
+
+            const opt = {
+              margin:       [0.5, 0.5, 0.5, 0.5], // top, left, bottom, right in inches
+              filename:     'Jadual_Mingguan_2_Permata.pdf',
+              image:        { type: 'jpeg', quality: 0.98 },
+              html2canvas:  { scale: 2, logging: false, useCORS: true },
+              jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Use the temporary element to generate the PDF
+            html2pdf().from(printableElement).set(opt).save();
+        }
+
+        function renderAcademic() {
+            const content = document.getElementById('academic-content');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Kumpulan A Card -->
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-2xl font-bold text-center text-blue-800 mb-4 border-b-2 pb-2">KUMPULAN A</h2>
+                        <p class="text-sm text-center text-gray-600 mb-6">Sekolah-sekolah di negeri: Kedah, Kelantan dan Terengganu</p>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <h3 class="text-lg font-semibold text-blue-700">PENGGAL 1</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 16.02.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 28.05.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 67 HARI</span>
+                                    <span>📊 15 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-yellow-100 p-2 rounded-lg">
+                                <p class="font-bold text-yellow-800">CUTI PENGGAL 1</p>
+                                <p class="text-yellow-700">29.05.2025 - 09.06.2025 (12 hari)</p>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold text-blue-700">PENGGAL 2</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 10.06.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 11.09.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 67 HARI</span>
+                                    <span>📊 14 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-yellow-100 p-2 rounded-lg">
+                                <p class="font-bold text-yellow-800">CUTI PENGGAL 2</p>
+                                <p class="text-yellow-700">12.09.2025 - 20.09.2025 (9 hari)</p>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold text-blue-700">PENGGAL 3</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 21.09.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 18.12.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 62 HARI</span>
+                                    <span>📊 13 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-green-100 p-2 rounded-lg">
+                                <p class="font-bold text-green-800">CUTI AKHIR PERSEKOLAHAN</p>
+                                <p class="text-green-700">19.12.2025 - 10.01.2026</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kumpulan B Card -->
+                     <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-2xl font-bold text-center text-green-800 mb-4 border-b-2 pb-2">KUMPULAN B</h2>
+                        <p class="text-sm text-center text-gray-600 mb-6">Sekolah-sekolah di negeri: Melaka, Johor, Negeri Sembilan, Pahang, Perak, Perlis, Pulau Pinang, Sabah, Sarawak, Selangor, WP Kuala Lumpur, WP Labuan dan WP Putrajaya</p>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <h3 class="text-lg font-semibold text-green-700">PENGGAL 1</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 17.02.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 28.05.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 66 HARI</span>
+                                    <span>📊 15 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-yellow-100 p-2 rounded-lg">
+                                <p class="font-bold text-yellow-800">CUTI PENGGAL 1</p>
+                                <p class="text-yellow-700">29.05.2025 - 09.06.2025 (12 hari)</p>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold text-green-700">PENGGAL 2</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 10.06.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 12.09.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 66 HARI</span>
+                                    <span>📊 14 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-yellow-100 p-2 rounded-lg">
+                                <p class="font-bold text-yellow-800">CUTI PENGGAL 2</p>
+                                <p class="text-yellow-700">13.09.2025 - 21.09.2025 (9 hari)</p>
+                            </div>
+
+                            <div>
+                                <h3 class="text-lg font-semibold text-green-700">PENGGAL 3</h3>
+                                <p><strong class="w-40 inline-block">MULA PERSEKOLAHAN:</strong> 22.09.2025</p>
+                                <p><strong class="w-40 inline-block">AKHIR PERSEKOLAHAN:</strong> 19.12.2025</p>
+                                <div class="flex justify-between text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                                    <span>📅 62 HARI</span>
+                                    <span>📊 13 MINGGU</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-green-100 p-2 rounded-lg">
+                                <p class="font-bold text-green-800">CUTI AKHIR PERSEKOLAHAN</p>
+                                <p class="text-green-700">20.12.2025 - 11.01.2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // Initial render on page load
+        window.onload = () => {
+            renderDaily('Isnin');
+        };
+
+    </script>
+</body>
+</html>
+
+
+
